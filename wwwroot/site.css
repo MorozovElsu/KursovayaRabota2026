@@ -69,3 +69,19 @@ article .line{flex-wrap:wrap}.panel{padding:15px}.metrics .panel{padding:12px;fo
 @media(max-width:530px){.metrics{grid-template-columns:1fr}.metrics .panel{display:flex;align-items:center;font-size:13px}.metrics strong{margin:0 0 0 auto;font-size:20px}
 .brand{font-size:19px}.archive{font-size:13px;gap:6px}.parameters{gap:5px 9px}.entry{padding:8px 6px}label,small{font-size:12px}
 #plot{height:225px}.line{flex-wrap:wrap}nav{height:60px}h2{font-size:17px}dl{font-size:13px}}
+
+.session { display:flex; align-items:center; gap:18px }
+.session span { max-width:24vw; overflow:hidden; text-overflow:ellipsis }
+.session button,.access-link { color:#ffb28e }
+.access { max-width:430px; margin:clamp(28px,8vh,90px) auto; padding:clamp(20px,4vw,36px) }
+.access label { display:block; margin-top:18px }
+.access .entry { margin-top:6px; padding:12px }
+.access input { font-weight:400 }
+.access button { width:100%; margin:24px 0 12px }
+.access p { font-size:14px }
+.access p:last-child { text-align:center }
+@media(max-width:680px) {
+    nav { flex-wrap:wrap; height:auto; padding-block:14px }
+    .session { width:100%; justify-content:space-between }
+    .session span { max-width:75vw }
+}

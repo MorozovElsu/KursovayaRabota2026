@@ -1,0 +1,45 @@
+@model bool
+@{
+    var register = Model;
+    var title = register ? "Регистрация" : "Вход";
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title · Термослой</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true">
+</head>
+<body>
+<header><nav>
+    <a class="brand" href="/"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#ff9262" stroke-width="3" stroke-linejoin="round"><path d="M3 11 18 4 33 11 18 18Z M3 18 18 25 33 18 M3 25 18 32 33 25"/></svg>Термослой</a>
+    @if (register) { <a class="access-link" asp-action="Login">Войти</a> }
+    else { <a class="access-link" asp-action="Register">Регистрация</a> }
+</nav></header>
+<main>
+    <form class="panel access" method="post" asp-antiforgery="true">
+        <h1>@title</h1>
+        <p>Расчёт теплообмена и личный архив вариантов</p>
+        <label>Логин
+            <span class="entry"><input name="login" value="@ViewBag.Login" autocomplete="username" required maxlength="32" autofocus></span>
+            @Html.ValidationMessage("login")
+        </label>
+        <label>Пароль
+            <span class="entry"><input name="password" type="password" autocomplete="@(register ? "new-password" : "current-password")" required maxlength="128" placeholder="@(register ? "Не менее 8 символов" : "")"></span>
+            @Html.ValidationMessage("password")
+        </label>
+        @if (register)
+        {
+            <label>Повторите пароль
+                <span class="entry"><input name="confirm" type="password" autocomplete="new-password" required maxlength="128"></span>
+                @Html.ValidationMessage("confirm")
+            </label>
+        }
+        <button class="primary" type="submit">@(register ? "Создать аккаунт" : "Войти")</button>
+        @if (register) { <p>Уже есть аккаунт? <a asp-action="Login">Войти</a></p> }
+        else { <p>Нет аккаунта? <a asp-action="Register">Зарегистрироваться</a></p> }
+    </form>
+</main>
+</body>
+</html>

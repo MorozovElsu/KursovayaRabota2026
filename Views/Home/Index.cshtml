@@ -12,6 +12,10 @@
 <header><nav>
 <a class="brand" href="/"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#ff9262" stroke-width="3" stroke-linejoin="round"><path d="M3 11 18 4 33 11 18 18Z M3 18 18 25 33 18 M3 25 18 32 33 25"/></svg>Термослой</a>
 <button class="archive" onclick="archiveBox.showModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h7l2 3h9v11H3z"/></svg>Мои варианты <span>@Model.Cases.Count</span></button>
+<form class="session" asp-controller="Account" asp-action="Logout" method="post">
+    <span>@User.Identity!.Name</span>
+    <button type="submit">Выйти</button>
+</form>
 </nav></header>
 <main>
 <div class="intro"><div><h1>Теплообмен в плотном слое</h1><p>Противоточное движение газа и кускового материала</p></div>

@@ -3,16 +3,23 @@ using System.Text.Json;
 using LayerHeat.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace LayerHeat.Controllers;
 
+[Authorize]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class HomeController(Archive db) : Controller
 {
+    private int OwnerId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
+    private IQueryable<SavedCase> MyCases => db.Cases.Where(c => c.OwnerId == OwnerId);
+
     private async Task<IActionResult> Show(Inputs? input, string name, Dictionary<string,string>? fields = null)
     {
         fields ??= Inputs.Fields.Zip(input!.Values).ToDictionary(pair => pair.First.Key,
             pair => pair.Second.ToString(CultureInfo.GetCultureInfo("ru-RU")));
-        var saved = await db.Cases.AsNoTracking().OrderByDescending(c => c.Id).ToListAsync();
+        var saved = await MyCases.AsNoTracking().OrderByDescending(c => c.Id).ToListAsync();
         return View("Index", new Screen(fields, input == null ? null : ThermalModel.Calculate(input), saved, name));
     }
 
@@ -20,7 +27,7 @@ public class HomeController(Archive db) : Controller
     public async Task<IActionResult> Index(int? id)
     {
         if (id == null) return await Show(Inputs.Baseline, "Вариант 15");
-        var item = await db.Cases.FindAsync(id);
+        var item = await MyCases.SingleOrDefaultAsync(c => c.Id == id);
         if (item == null) return NotFound("Вариант не найден");
         return await Show(item.Read(), item.Name);
     }
@@ -44,7 +51,7 @@ public class HomeController(Archive db) : Controller
         if (!ModelState.IsValid) return await Show(null, name, fields);
         var input = Inputs.From(values);
         if (mode != "save") return await Show(input, name, fields);
-        var saved = new SavedCase { Name = name, CreatedUtc = DateTime.UtcNow,
+        var saved = new SavedCase { OwnerId = OwnerId, Name = name, CreatedUtc = DateTime.UtcNow,
             Parameters = JsonSerializer.Serialize(input) };
         db.Cases.Add(saved);
         await db.SaveChangesAsync();
@@ -55,7 +62,8 @@ public class HomeController(Archive db) : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        await db.Cases.Where(c => c.Id == id).ExecuteDeleteAsync();
+        if (await MyCases.Where(c => c.Id == id).ExecuteDeleteAsync() == 0)
+            return NotFound();
         TempData["Notice"] = "Вариант удалён";
         return RedirectToAction(nameof(Index));
     }
