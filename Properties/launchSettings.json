@@ -3,7 +3,7 @@
     "LayerHeat": {
       "commandName": "Project",
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:5176",
+      "applicationUrl": "http://localhost:5179",
       "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
     }
   }
